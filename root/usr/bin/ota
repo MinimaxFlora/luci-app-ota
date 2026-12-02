@@ -1047,11 +1047,17 @@ function do_check() {
 	let entry = null;
 	let matched = '';
 
+	// 多个候选 key 可能同时存在（例如 x86_64+efi 和 generic+efi），取 build_date
+	// 最新的那个；否则索引里残留的旧 key 会被优先命中，界面就会一直显示“已是最新版本”。
 	for (let i = 0; i < length(candidates); i++) {
-		if (map[candidates[i]] != null) {
-			entry = map[candidates[i]];
+		const candidate = map[candidates[i]];
+
+		if (candidate == null)
+			continue;
+
+		if (entry == null || candidate.build_date > entry.build_date) {
+			entry = candidate;
 			matched = candidates[i];
-			break;
 		}
 	}
 
