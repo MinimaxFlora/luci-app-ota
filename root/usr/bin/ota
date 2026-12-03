@@ -251,7 +251,10 @@ function run_capture(cmd) {
 // for the short lived parent shell.
 function run_detached(cmd) {
 	try {
-		const fd = popen('(' + cmd + ') >/dev/null 2>&1 </dev/null', 'r');
+		// The command must really run in the background: popen() reads until EOF,
+		// so a plain "(cmd) >/dev/null" keeps the pipe open until cmd (sysupgrade)
+		// finishes and the rpcd call times out before the router reboots.
+		const fd = popen('sh -c ' + sh_quote('(' + cmd + ') >/dev/null 2>&1 </dev/null &'), 'r');
 
 		if (fd != null) {
 			fd.read('all');
